@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>mono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fff;--dim:#8a8a8a;--faint:#3a3a3a;--line:#1c1c1c;
+  --f:"Segoe UI","Segoe WP","Open Sans",system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html,body{height:100%;background:#000;color:var(--ink)}
+body{font:16px/1.5 var(--f);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;outline:0}
+button{cursor:pointer;text-transform:lowercase}
+:focus-visible{outline:1px solid var(--dim);outline-offset:2px}
+::selection{background:#fff;color:#000}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{height:100dvh;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+
+/* pivot header */
+.top{padding:18px 20px 0;flex:none;overflow:hidden;overflow:clip}
+.app{font-size:13px;color:var(--dim);letter-spacing:.02em}
+.piv{display:flex;white-space:nowrap;margin-top:-4px}
+.piv button{flex:none;margin-right:.4em;font-size:clamp(48px,13vw,72px);font-weight:300;letter-spacing:-.03em;line-height:1.15;color:var(--faint);transition:color .3s}
+.piv button.on{color:var(--ink)}
+
+main{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;display:flex;flex-direction:column;animation:in .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.pad{padding:8px 20px 24px;overflow-y:auto;flex:1}
+
+/* chat */
+#log{display:flex;flex-direction:column;gap:22px}
+.empty{color:var(--faint);font-size:22px;font-weight:300;padding-top:8px}
+.m .who{font-size:13px;color:var(--dim);margin-bottom:2px}
+.m .t{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;font-weight:300;cursor:pointer}
+.m.u .t{color:var(--ink);font-weight:400}
+.m.a .t{color:#d6d6d6}
+.m .t pre{background:#0b0b0b;padding:10px 12px;margin:8px 0;overflow-x:auto;white-space:pre;font:13px/1.5 ui-monospace,Consolas,monospace;color:#cfcfcf}
+.m .t code{font:14px ui-monospace,Consolas,monospace;color:#fff}
+.m .t pre code{font:inherit;color:inherit}
+.m.err .t{color:var(--dim)}
+.cur::after{content:"";display:inline-block;width:8px;height:1em;background:#fff;vertical-align:-2px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.acts{display:none;gap:22px;margin-top:6px}
+.m.open .acts{display:flex}
+.acts button{font-size:15px;color:var(--dim);min-height:36px}
+.acts button:hover,.acts button:active{color:var(--ink)}
+.ed{width:100%;min-height:96px;resize:vertical;font-size:17px;font-weight:300;border-bottom:1px solid var(--dim);padding:4px 0}
+
+.comp{flex:none;display:flex;align-items:flex-end;gap:16px;padding:10px 20px 12px;border-top:1px solid var(--line)}
+#in{flex:1;resize:none;max-height:40vh;font-size:17px;font-weight:300;line-height:1.45;padding:8px 0}
+#in::placeholder{color:var(--faint)}
+#go{font-size:17px;color:var(--ink);min-height:44px;padding:0 2px}
+#go:disabled{color:var(--faint)}
+
+/* history */
+.hist{list-style:none}
+.hist li{display:flex;align-items:baseline;gap:16px;padding:10px 0}
+.hist .o{flex:1;text-align:left;text-transform:none;font-size:24px;font-weight:300;line-height:1.25;color:#bdbdbd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist li.on .o{color:var(--ink)}
+.hist .x{font-size:14px;color:var(--faint)}
+.hist .x:hover{color:var(--dim)}
+.new{font-size:24px;font-weight:300;padding:6px 0 14px;color:var(--ink)}
+.n{font-size:13px;color:var(--dim)}
+
+/* settings */
+.set{display:flex;flex-direction:column;gap:30px;max-width:640px}
+.set label{display:block;font-size:13px;color:var(--dim);margin-bottom:4px}
+.set input[type=password],.set input[type=text],.set textarea{width:100%;font-size:17px;font-weight:300;border-bottom:1px solid var(--faint);padding:6px 0}
+.set input:focus,.set textarea:focus{border-color:var(--ink)}
+.set textarea{min-height:120px;resize:vertical}
+.big{font-size:56px;font-weight:300;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:var(--faint)}
+input[type=range]::-moz-range-track{height:1px;background:var(--faint)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:28px;background:#fff;margin-top:-14px;border-radius:0}
+input[type=range]::-moz-range-thumb{width:14px;height:28px;background:#fff;border:0;border-radius:0}
+.note{font-size:13px;color:var(--dim);line-height:1.5}
+.note a{color:var(--ink)}
+
+/* lock band + shade */
+#lock{flex:none;width:100%;height:calc(52px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--line);font-size:13px;color:var(--faint);letter-spacing:.04em}
+#lock:hover{color:var(--dim)}
+#shade{position:fixed;inset:0;z-index:99;background:#000;display:flex;flex-direction:column;justify-content:flex-end;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:none}
+#hold{position:relative;height:calc(96px + env(safe-area-inset-bottom));touch-action:none}
+#bar{position:absolute;left:0;top:0;height:1px;width:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+html.locked #app{visibility:hidden}
+html.locked #shade{display:flex!important}
+.row{display:flex;gap:28px;flex-wrap:wrap}
+.row button{font-size:24px;font-weight:300;min-height:44px;color:var(--ink)}
+#dmsg{margin-top:4px;min-height:1.5em}
+</style>
+<script>try{if(localStorage.getItem('zc.locked')==='true')document.documentElement.classList.add('locked')}catch(e){}</script>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="app">mono</div>
+    <nav class="piv" id="piv">
+      <button data-v="chat" class="on">talk</button>
+      <button data-v="history">history</button>
+      <button data-v="settings">settings</button>
+    </nav>
+  </div>
+
+  <main>
+    <section class="view" id="v-chat">
+      <div class="pad" id="scr"><div id="log"></div></div>
+      <form class="comp" id="comp">
+        <textarea id="in" rows="1" placeholder="say something" autocomplete="off"></textarea>
+        <button id="go" type="submit">send</button>
+      </form>
+    </section>
+
+    <section class="view" id="v-history" hidden>
+      <div class="pad">
+        <button class="new" id="new">new chat</button>
+        <ul class="hist" id="hist"></ul>
+      </div>
+    </section>
+
+    <section class="view" id="v-settings" hidden>
+      <div class="pad">
+        <div class="set">
+          <div>
+            <label>temperature</label>
+            <div class="big" id="tv">0.70</div>
+            <input type="range" id="temp" min="0" max="2" step="0.05" value="0.7" aria-label="temperature">
+          </div>
+          <div>
+            <label for="sys">system prompt</label>
+            <textarea id="sys" placeholder="none"></textarea>
+          </div>
+          <div>
+            <label for="key">openrouter key</label>
+            <input type="password" id="key" placeholder="sk-or-…" autocomplete="off" spellcheck="false">
+          </div>
+          <div>
+            <label>data</label>
+            <div class="row"><button type="button" id="exp">export</button><button type="button" id="imp">import</button></div>
+            <input type="file" id="file" accept="application/json,.json" hidden>
+            <p class="note" id="dmsg"></p>
+          </div>
+          <p class="note">model: <span id="mdl"></span><br>key stays in this browser only. get one at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button id="lock" type="button">lock</button>
+</div>
+
+<div id="shade" hidden><div id="hold"><i id="bar"></i></div></div>
+
+<script>
+{
+const MODELS=['~deepseek/deepseek-flash-latest','deepseek/deepseek-v4.1-flash'];
+const URL_='https://openrouter.ai/api/v1/chat/completions';
+const HOLD_MS=5000;
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let cfg=store.get('zc.cfg',{key:'',temp:0.7,sys:''});
+let chats=store.get('zc.chats',[]);
+let cur=store.get('zc.cur',null);
+let model=store.get('zc.model',MODELS[0]);
+let busy=false,ctl=null,openI=-1;
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const save=()=>{store.set('zc.chats',chats);store.set('zc.cur',cur)};
+const chat=()=>chats.find(c=>c.id===cur);
+function ensure(){if(!chat()){const c={id:uid(),title:'',msgs:[],t:Date.now()};chats.unshift(c);cur=c.id;save()}return chat()}
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fmt(s){
+  const parts=s.split(/```/);
+  return parts.map((p,i)=>{
+    if(i%2){const nl=p.indexOf('\n');const body=nl>-1&&/^[\w+-]*$/.test(p.slice(0,nl))?p.slice(nl+1):p;return '<pre><code>'+esc(body.replace(/\n$/,''))+'</code></pre>'}
+    if(i)p=p.replace(/^\n/,'');if(i<parts.length-1)p=p.replace(/\n$/,'');
+    return esc(p).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+  }).join('');
+}
+
+/* ---------- pivot ---------- */
+const piv=$('#piv');let view='chat';const ORDER=['chat','history','settings'];
+function go(v){
+  view=v;
+  for(const b of piv.children)b.classList.toggle('on',b.dataset.v===v);
+  for(const s of document.querySelectorAll('.view'))s.hidden=s.id!=='v-'+v;
+  const i=ORDER.indexOf(v),rot=ORDER.slice(i).concat(ORDER.slice(0,i));
+  const moved=piv.firstElementChild.dataset.v!==v;
+  for(const k of rot)piv.appendChild(piv.querySelector(`[data-v="${k}"]`));
+  const top=piv.parentElement;top.scrollLeft=0;top.scrollTop=0;
+  if(moved&&piv.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+    piv.animate([{transform:'translateX(48px)',opacity:.3},{transform:'none',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(v==='history')drawHist();
+  if(v==='chat')bottom(true);
+}
+piv.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v)});
+/* swipe between tabs, zune style */
+let sx=0,sy=0,sOk=false;
+const mainEl=document.querySelector('main');
+mainEl.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;sOk=!e.target.closest('pre,textarea,input')},{passive:true});
+mainEl.addEventListener('touchend',e=>{
+  if(!sOk)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
+  const i=ORDER.indexOf(view);go(ORDER[(i+(dx<0?1:ORDER.length-1))%ORDER.length]);
+},{passive:true});
+
+/* ---------- chat render ---------- */
+const log=$('#log'),scr=$('#scr');
+const near=()=>scr.scrollHeight-scr.scrollTop-scr.clientHeight<80;
+const bottom=f=>{if(f||near())scr.scrollTop=scr.scrollHeight};
+
+function draw(){
+  const c=ensure();
+  if(!c.msgs.length){log.innerHTML='<p class="empty">nothing yet.</p>';return}
+  log.innerHTML=c.msgs.map((m,i)=>{
+    const u=m.role==='user';
+    const acts=u?['edit','redo','split']:['edit','regen','split'];
+    return `<div class="m ${u?'u':'a'}${m.err?' err':''}${i===openI?' open':''}" data-i="${i}">
+      <div class="who">${u?'you':'deepseek'}</div>
+      <div class="t">${fmt(m.content)}</div>
+      <div class="acts">${acts.map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('')}</div>
+    </div>`}).join('');
+}
+
+log.addEventListener('click',e=>{
+  const m=e.target.closest('.m');if(!m)return;
+  const i=+m.dataset.i,a=e.target.closest('[data-a]')?.dataset.a;
+  if(a){act(a,i);return}
+  if(e.target.closest('.t')&&!m.querySelector('.ed')&&!getSelection().toString()){openI=openI===i?-1:i;draw()}
+});
+
+function act(a,i){
+  if(busy&&a!=='split')return;
+  const c=chat();
+  if(a==='regen'){c.msgs=c.msgs.slice(0,i);openI=-1;run()}
+  else if(a==='redo'){c.msgs=c.msgs.slice(0,i+1);openI=-1;run()}
+  else if(a==='split'){
+    const n={id:uid(),title:'split · '+(c.title||'chat'),msgs:c.msgs.slice(0,i+1).map(m=>({role:m.role,content:m.content})),t:Date.now()};
+    chats.unshift(n);cur=n.id;openI=-1;save();draw();bottom(true);flash('split → new chat');
+  }
+  else if(a==='edit')editAt(i);
+}
+
+function editAt(i){
+  const c=chat(),m=c.msgs[i],el=log.querySelector(`.m[data-i="${i}"]`);
+  const u=m.role==='user';
+  el.querySelector('.t').outerHTML='<textarea class="ed"></textarea>';
+  const ta=el.querySelector('.ed');ta.value=m.content;
+  el.querySelector('.acts').innerHTML=`<button type="button" data-e="ok">${u?'save + send':'save'}</button><button type="button" data-e="no">cancel</button>`;
+  el.classList.add('open');ta.focus();ta.style.height=ta.scrollHeight+'px';
+  el.querySelector('.acts').onclick=e=>{
+    const k=e.target.closest('[data-e]')?.dataset.e;if(!k)return;
+    e.stopPropagation();openI=-1;
+    if(k==='no'){draw();return}
+    const v=ta.value.trim();if(!v){draw();return}
+    m.content=v;delete m.err;
+    if(u){c.msgs=c.msgs.slice(0,i+1);save();run()}else{save();draw()}
+  };
+}
+
+function flash(t){const p=document.createElement('p');p.className='n';p.textContent=t;log.appendChild(p);bottom(true);setTimeout(()=>p.remove(),1800)}
+
+/* ---------- send / stream ---------- */
+const inp=$('#in'),goBtn=$('#go');
+const coarse=matchMedia('(pointer:coarse)').matches;
+function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,innerHeight*.4)+'px'}
+inp.addEventListener('input',()=>{grow();store.set('zc.draft',inp.value)});
+inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!coarse){e.preventDefault();$('#comp').requestSubmit()}});
+inp.value=store.get('zc.draft','');
+
+$('#comp').addEventListener('submit',e=>{
+  e.preventDefault();
+  if(busy){ctl?.abort();return}
+  const v=inp.value.trim();if(!v)return;
+  if(!cfg.key){go('settings');$('#key').focus();return}
+  const c=ensure();
+  c.msgs.push({role:'user',content:v});
+  if(!c.title)c.title=v.slice(0,48);
+  c.t=Date.now();
+  inp.value='';store.set('zc.draft','');grow();openI=-1;
+  run();
+});
+
+function setBusy(b){busy=b;goBtn.textContent=b?'stop':'send'}
+
+async function run(){
+  const c=chat();
+  if(!cfg.key){draw();go('settings');return}
+  const msg={role:'assistant',content:''};
+  c.msgs.push(msg);save();draw();bottom(true);
+  const el=log.lastElementChild.querySelector('.t');el.classList.add('cur');
+  setBusy(true);ctl=new AbortController();
+  const hist=c.msgs.slice(0,-1).filter(m=>!m.err).map(m=>({role:m.role,content:m.content}));
+  const messages=(cfg.sys.trim()?[{role:'system',content:cfg.sys.trim()}]:[]).concat(hist);
+  try{
+    let r;
+    for(let k=Math.max(MODELS.indexOf(model),0);k<MODELS.length;k++){
+      const md=MODELS[k];
+      r=await fetch(URL_,{method:'POST',signal:ctl.signal,
+        headers:{'Authorization':'Bearer '+cfg.key,'Content-Type':'application/json','X-Title':'mono'},
+        body:JSON.stringify({model:md,messages,temperature:+cfg.temp,stream:true})});
+      if(r.ok){model=md;store.set('zc.model',md);$('#mdl').textContent=md;break}
+      const txt=await r.text();
+      if((r.status===400||r.status===404)&&/model/i.test(txt)&&k<MODELS.length-1)continue;
+      let em=txt;try{em=JSON.parse(txt).error?.message||txt}catch(e){}
+      throw new Error(r.status+' · '+em);
+    }
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    outer:while(true){
+      const {value,done}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});
+      let nl;
+      while((nl=buf.indexOf('\n'))>-1){
+        const line=buf.slice(0,nl).trim();buf=buf.slice(nl+1);
+        if(!line.startsWith('data:'))continue;
+        const d=line.slice(5).trim();
+        if(d==='[DONE]')break outer;
+        let j;try{j=JSON.parse(d)}catch(e){continue}
+        if(j.error)throw new Error(j.error.message||'stream error');
+        const t=j.choices?.[0]?.delta?.content;
+        if(t){msg.content+=t;el.innerHTML=fmt(msg.content);bottom()}
+      }
+    }
+    if(!msg.content){msg.content='(empty reply)';msg.err=true}
+  }catch(e){
+    if(e.name==='AbortError'){if(!msg.content){msg.content='(stopped)';msg.err=true}}
+    else{msg.content=(msg.content?msg.content+'\n\n':'')+'error: '+e.message;msg.err=true}
+  }finally{
+    setBusy(false);ctl=null;c.t=Date.now();save();draw();bottom();
+  }
+}
+
+/* ---------- history ---------- */
+const hist=$('#hist');
+function drawHist(){
+  chats.sort((a,b)=>b.t-a.t);
+  hist.innerHTML=chats.filter(c=>c.msgs.length||c.id===cur).map(c=>
+    `<li class="${c.id===cur?'on':''}" data-id="${esc(c.id)}"><button class="o" type="button">${esc(c.title||'new chat')}</button><button class="x" type="button">delete</button></li>`).join('')
+    ||'<li class="n">no chats.</li>';
+}
+hist.addEventListener('click',e=>{
+  const li=e.target.closest('li[data-id]');if(!li||busy)return;
+  const id=li.dataset.id;
+  if(e.target.closest('.x')){chats=chats.filter(c=>c.id!==id);if(cur===id)cur=null;save();ensure();draw();drawHist();return}
+  cur=id;openI=-1;save();draw();go('chat');
+});
+$('#new').addEventListener('click',()=>{
+  if(busy)return;
+  const c=chat();if(c&&!c.msgs.length){go('chat');inp.focus();return}
+  cur=null;ensure();openI=-1;draw();go('chat');inp.focus();
+});
+
+/* ---------- settings ---------- */
+const tEl=$('#temp'),tv=$('#tv'),sys=$('#sys'),key=$('#key');
+tEl.value=cfg.temp;tv.textContent=(+cfg.temp).toFixed(2);sys.value=cfg.sys;key.value=cfg.key;
+$('#mdl').textContent=model;
+const putCfg=()=>store.set('zc.cfg',cfg);
+tEl.addEventListener('input',()=>{cfg.temp=+tEl.value;tv.textContent=cfg.temp.toFixed(2);putCfg()});
+sys.addEventListener('input',()=>{cfg.sys=sys.value;putCfg()});
+key.addEventListener('input',()=>{cfg.key=key.value.trim();putCfg()});
+
+/* ---------- lock ---------- */
+const shade=$('#shade'),hold=$('#hold'),bar=$('#bar');
+let t0=0,raf=0;
+const root=document.documentElement;
+const isLocked=()=>root.classList.contains('locked');
+function lock(){root.classList.add('locked');document.activeElement?.blur();store.set('zc.locked',true)}
+function unlock(){root.classList.remove('locked');store.set('zc.locked',false);reset()}
+const sync=()=>{if(store.get('zc.locked',false)){if(!isLocked())lock()}else if(isLocked())unlock()};
+function reset(){cancelAnimationFrame(raf);t0=0;bar.style.transform='scaleX(0)'}
+function tick(now){
+  const p=Math.min((now-t0)/HOLD_MS,1);
+  bar.style.transform=`scaleX(${p})`;
+  if(p>=1){unlock();return}
+  raf=requestAnimationFrame(tick);
+}
+$('#lock').addEventListener('click',lock);
+hold.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  try{hold.setPointerCapture(e.pointerId)}catch(_){}
+  t0=performance.now();raf=requestAnimationFrame(tick);
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])hold.addEventListener(ev,reset);
+shade.addEventListener('contextmenu',e=>e.preventDefault());
+shade.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+document.addEventListener('keydown',e=>{if(isLocked()){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+sync();
+addEventListener('pageshow',()=>{reset();sync()});
+addEventListener('focus',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+addEventListener('storage',e=>{if(e.key==='zc.locked')sync()});
+
+/* ---------- export / import ---------- */
+const dmsg=$('#dmsg'),fileIn=$('#file');
+const say=t=>{dmsg.textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>dmsg.textContent='',4000)};
+$('#exp').addEventListener('click',()=>{
+  const live=chats.filter(c=>c.msgs.length);
+  const data={app:'mono',v:1,at:new Date().toISOString(),cfg:{temp:cfg.temp,sys:cfg.sys},chats:live};
+  const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'});
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`mono-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.json`;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  say(`exported ${live.length} chat${live.length===1?'':'s'}. key not included.`);
+});
+$('#imp').addEventListener('click',()=>{if(!busy)fileIn.click()});
+fileIn.addEventListener('change',async()=>{
+  const f=fileIn.files[0];fileIn.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    const list=Array.isArray(d)?d:d.chats;
+    if(!Array.isArray(list))throw new Error('no chats found');
+    let n=0;
+    for(const c of list){
+      if(!c||!Array.isArray(c.msgs))continue;
+      const msgs=c.msgs.filter(m=>m&&(m.role==='user'||m.role==='assistant')&&typeof m.content==='string')
+        .map(m=>m.err?{role:m.role,content:m.content,err:true}:{role:m.role,content:m.content});
+      if(!msgs.length)continue;
+      const ch={id:typeof c.id==='string'&&c.id?c.id:uid(),title:String(c.title||msgs[0].content).slice(0,80),msgs,t:+c.t||Date.now()};
+      const i=chats.findIndex(x=>x.id===ch.id);
+      if(i<0){chats.push(ch);n++}
+      else if(ch.t>chats[i].t){chats[i]=ch;n++}
+    }
+    if(d.cfg&&typeof d.cfg==='object'){
+      if(isFinite(+d.cfg.temp)){cfg.temp=Math.min(2,Math.max(0,+d.cfg.temp));tEl.value=cfg.temp;tv.textContent=cfg.temp.toFixed(2)}
+      if(typeof d.cfg.sys==='string'){cfg.sys=d.cfg.sys;sys.value=cfg.sys}
+      putCfg();
+    }
+    chats=chats.filter(c=>c.msgs.length||c.id===cur);
+    save();draw();
+    say(n?`imported ${n} chat${n===1?'':'s'}.`:'nothing new to import.');
+  }catch(e){say('import failed: '+e.message)}
+});
+
+/* ---------- boot ---------- */
+ensure();draw();grow();go('chat');
+}
+</script>
+</body>
+</html>
